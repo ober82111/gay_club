@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry Dash - Игропоиск</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #00ffff;
+            --primary-dark: #0099cc;
+            --secondary: #ff00ff;
+            --accent: #ffff00;
+            --dark: #0a0a1a;
+            --darker: #050510;
+            --text: #ffffff;
+            --text-secondary: #ccccff;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: rgba(10, 10, 26, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            border-bottom: 2px solid var(--primary);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--text);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo span {
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+        .nav-main {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-main a {
+            color: var(--text);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-main a:hover, .nav-main a.active {
+            background: rgba(0, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .auth-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .auth-section a {
+            color: var(--text);
+            text-decoration: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .auth-section .login-btn {
+            background: rgba(0, 255, 255, 0.2);
+        }
+
+        .auth-section .login-btn:hover {
+            background: rgba(0, 255, 255, 0.4);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(0, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+            margin-bottom: 3rem;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(45deg, var(--primary) 25%, transparent 25%),
+                linear-gradient(-45deg, var(--primary) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, var(--primary) 75%),
+                linear-gradient(-45deg, transparent 75%, var(--primary) 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            padding: 2rem;
+            z-index: 1;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary);
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { text-shadow: 0 0 15px var(--primary); }
+            50% { text-shadow: 0 0 25px var(--primary), 0 0 35px var(--secondary); }
+            100% { text-shadow: 0 0 15px var(--primary); }
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .hero-btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--dark);
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.4);
+            margin: 0 0.5rem;
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 255, 255, 0.6);
+        }
+
+        .hero-btn.secondary {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
+        }
+
+        /* Game Info Section */
+        .game-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .game-description {
+            background: rgba(10, 10, 26, 0.7);
+            padding: 2rem;
+            border-radius: 15px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .game-description h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .game-details {
+            background: rgba(10, 10, 26, 0.7);
+            padding: 2rem;
+            border-radius: 15px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .game-details h2 {
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .detail-item {
+            display: flex;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .detail-label {
+            font-weight: bold;
+            width: 120px;
+            color: var(--primary);
+        }
+
+        .detail-value {
+            flex: 1;
+        }
+
+        /* Features Section */
+        .features-section {
+            background: rgba(10, 10, 26, 0.7);
+            padding: 3rem;
+            border-radius: 15px;
+            margin: 3rem 0;
+            border: 2px solid var(--secondary);
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: var(--primary);
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 10px;
+            border: 1px solid var(--primary);
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            background: rgba(0, 255, 255, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .feature-card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+        }
+
+        /* Community Section */
+        .community-section {
+            background: rgba(10, 10, 26, 0.7);
+            padding: 3rem;
+            border-radius: 15px;
+            margin: 3rem 0;
+            text-align: center;
+            border: 2px solid var(--accent);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            padding: 2rem 1rem;
+            background: rgba(255, 255, 0, 0.1);
+            border-radius: 10px;
+            border: 1px solid var(--accent);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Download Section */
+        .download-section {
+            background: rgba(10, 10, 26, 0.7);
+            padding: 3rem;
+            border-radius: 15px;
+            margin: 3rem 0;
+            text-align: center;
+            border: 2px solid var(--primary);
+        }
+
+        .download-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .download-card {
+            background: rgba(0, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 10px;
+            border: 1px solid var(--primary);
+            transition: all 0.3s;
+        }
+
+        .download-card:hover {
+            transform: translateY(-5px);
+            background: rgba(0, 255, 255, 0.2);
+        }
+
+        .download-card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .download-card p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .download-btn {
+            display: inline-block;
+            padding: 0.8rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--dark);
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.4);
+        }
+
+        /* Reviews Section */
+        .reviews-section {
+            margin: 3rem 0;
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .review-card {
+            background: rgba(10, 10, 26, 0.7);
+            padding: 2rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s;
+        }
+
+        .review-card:hover {
+            transform: translateY(-5px);
+            background: rgba(10, 10, 26, 0.9);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .reviewer {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .review-date {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .review-rating {
+            color: var(--accent);
+            margin: 0.5rem 0;
+        }
+
+        .review-text {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        /* Gameplay Preview */
+        .gameplay-section {
+            background: rgba(10, 10, 26, 0.7);
+            padding: 3rem;
+            border-radius: 15px;
+            margin: 3rem 0;
+            text-align: center;
+            border: 2px solid var(--secondary);
+        }
+
+        .gameplay-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+            margin-top: 2rem;
+        }
+
+        .gameplay-text {
+            text-align: left;
+        }
+
+        .gameplay-text h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .gameplay-text p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .gameplay-visual {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            height: 200px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark);
+            font-weight: bold;
+            font-size: 1.2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gameplay-visual::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(5, 5, 16, 0.9);
+            padding: 2rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .footer-section a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary);
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-top {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-main {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .game-info, .reviews-grid, .features-grid, .download-options, .stats-grid, .gameplay-content {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-top">
+                <a href="#" class="logo">{% block title %}{% endblock %}</a>
+                <nav class="nav-main">
+                    <a href="#features" class="active">Особенности</a>
+                    <a href="#gameplay">Геймплей</a>
+                    <a href="#download">Скачать</a>
+                    <a href="#reviews">Отзывы</a>
+                </nav>
+                <div class="auth-section">
+                    <a href="#" class="login-btn" id="login-btn">Войти</a>
+                    <div class="user-profile" id="user-profile" style="display: none;">
+                        <span>Игрок</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-bg"></div>
+            <div class="hero-content">
+                <h1 class="hero-title">GEOMETRY DASH</h1>
+                <p class="hero-subtitle">Беги, прыгай и лети через опасные препятствия в этом ритмичном экшене!</p>
+                <div>
+                    <a href="#download" class="hero-btn">Играть сейчас</a>
+                    <a href="#features" class="hero-btn secondary">Узнать больше</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Game Info Section -->
+        <section class="game-info">
+            <div class="game-description">
+                <h2>Об игре</h2>
+                <p>Geometry Dash — это ритмичный экшен-платформер, созданный Робертом Топалой (RobTop). Игрок управляет геометрическим персонажем, преодолевая сложные препятствия в такт музыке.</p>
+                <p>С более чем 10 официальными уровнями и миллионами пользовательских созданий, Geometry Dash предлагает бесконечные возможности для испытания своих навыков и реакции. Каждый уровень синхронизирован с уникальным саундтреком, создавая невероятно захватывающий игровой опыт.</p>
+            </div>
+            <div class="game-details">
+                <h2>Информация</h2>
+                <div class="detail-item">
+                    <div class="detail-label">Жанр:</div>
+                    <div class="detail-value">Ритмичный платформер</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Разработчик:</div>
+                    <div class="detail-value">RobTop Games</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Платформы:</div>
+                    <div class="detail-value">iOS, Android, Windows, macOS</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Дата выхода:</div>
+                    <div class="detail-value">13 августа 2013</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Рейтинг:</div>
+                    <div class="detail-value">⭐ 4.8/5 (App Store)</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Цена:</div>
+                    <div class="detail-value">Бесплатно / $1.99 (полная версия)</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features-section" id="features">
+            <h2 class="section-title">Ключевые особенности</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎵</div>
+                    <h3>Ритмичный геймплей</h3>
+                    <p>Все действия синхронизированы с музыкой, создавая уникальный игровой опыт и идеальный timing</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏗️</div>
+                    <h3>Редактор уровней</h3>
+                    <p>Создавайте собственные уровни с уникальными препятствиями и делитесь ими с сообществом</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌎</div>
+                    <h3>Огромное сообщество</h3>
+                    <p>Миллионы пользовательских уровней доступны для прохождения и оценки</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏆</div>
+                    <h3>Достижения и рекорды</h3>
+                    <p>Соревнуйтесь с друзьями и устанавливайте новые рекорды на самых сложных уровнях</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gameplay Preview -->
+        <section class="gameplay-section" id="gameplay">
+            <h2 class="section-title">Динамичный геймплей</h2>
+            <div class="gameplay-content">
+                <div class="gameplay-text">
+                    <h3>Быстрая реакция и точность</h3>
+                    <p>Geometry Dash требует от игрока молниеносной реакции и точного времени. Каждое препятствие должно быть преодолено в идеальный момент.</p>
+                    <p>Игра постоянно меняет темп и сложность, заставляя вас адаптироваться и улучшать свои навыки с каждой попыткой.</p>
+                    <p>Разнообразные игровые механики и меняющиеся формы персонажа добавляют глубины и разнообразия геймплею.</p>
+                </div>
+                <div class="gameplay-visual">
+                    ДИНАМИЧНЫЙ ГЕЙМПЛЕЙ
+                </div>
+            </div>
+        </section>
+
+        <!-- Community Section -->
+        <section class="community-section">
+            <h2 class="section-title">Сообщество Geometry Dash</h2>
+            <p>Присоединяйтесь к миллионам игроков по всему миру!</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">50M+</div>
+                    <div class="stat-label">Скачиваний</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">5M+</div>
+                    <div class="stat-label">Созданных уровней</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">100K+</div>
+                    <div class="stat-label">Активных игроков</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">7</div>
+                    <div class="stat-label">Лет развития</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Download Section -->
+        <section class="download-section" id="download">
+            <h2 class="section-title">Скачать игру</h2>
+            <p>Geometry Dash доступна на всех популярных платформах</p>
+            
+            <div class="download-options">
+                <div class="download-card">
+                    <h3>Steam</h3>
+                    <p>Полная версия с редактором уровней и облачными сохранениями</p>
+                    <a href="#" class="download-btn">Купить за $1.99</a>
+                </div>
+                
+                <div class="download-card">
+                    <h3>App Store</h3>
+                    <p>Версия для iOS с оптимизированным управлением</p>
+                    <a href="#" class="download-btn">Скачать бесплатно</a>
+                </div>
+                
+                <div class="download-card">
+                    <h3>Google Play</h3>
+                    <p>Android версия с поддержкой всех функций</p>
+                    <a href="#" class="download-btn">Скачать бесплатно</a>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; color: var(--text-secondary);">
+                <p><strong>Системные требования (PC):</strong> Windows 7+, 2GB RAM, 500MB места на диске</p>
+            </div>
+        </section>
+
+        <!-- Reviews Section -->
+        <section class="reviews-section" id="reviews">
+            <h2 class="section-title">Отзывы игроков</h2>
+            
+            <div class="reviews-grid">
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="reviewer">Алексей ★★★★★</div>
+                        <div class="review-date">12.03.2023</div>
+                    </div>
+                    <div class="review-rating">★★★★★</div>
+                    <p class="review-text">"Играю уже 5 лет и до сих пор не могу оторваться! Редактор уровней дает бесконечные возможности для творчества. Музыка и геймплей - идеальное сочетание!"</p>
+                </div>
+                
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="reviewer">Мария ★★★★★</div>
+                        <div class="review-date">28.02.2023</div>
+                    </div>
+                    <div class="review-rating">★★★★★</div>
+                    <p class="review-text">"Идеальное сочетание музыки и геймплея. Прохождение сложных уровней дает невероятное чувство удовлетворения! Рекомендую всем любителям вызова."</p>
+                </div>
+                
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="reviewer">Денис ★★★★☆</div>
+                        <div class="review-date">15.01.2023</div>
+                    </div>
+                    <div class="review-rating">★★★★☆</div>
+                    <p class="review-text">"Отличная игра, но некоторые уровни слишком сложные. Сообщество создает потрясающие карты, что продлевает жизнь игре на годы вперед."</p>
+                </div>
+                
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="reviewer">София ★★★★★</div>
+                        <div class="review-date">03.12.2022</div>
+                    </div>
+                    <div class="review-rating">★★★★★</div>
+                    <p class="review-text">"Купила все части игры и ни разу не пожалела. Каждый уровень - это уникальный вызов и незабываемые эмоции! Музыка просто завораживает."</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Geometry Dash</h3>
+                    <a href="#">О игре</a>
+                    <a href="#">RobTop Games</a>
+                    <a href="#">Системные требования</a>
+                    <a href="#">Поддержка</a>
+                </div>
+                <div class="footer-section">
+                    <h3>Сообщество</h3>
+                    <a href="#">Официальный форум</a>
+                    <a href="#">Галерея уровней</a>
+                    <a href="#">Творчество</a>
+                    <a href="#">Discord сервер</a>
+                </div>
+                <div class="footer-section">
+                    <h3>Ресурсы</h3>
+                    <a href="#">Официальный сайт</a>
+                    <a href="#">Steam страница</a>
+                    <a href="#">Вики</a>
+                    <a href="#">Саундтрек</a>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2023 Geometry Dash. Все права защищены. Geometry Dash является продуктом RobTop Games.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Добавляем интерактивность
+        document.addEventListener('DOMContentLoaded', function() {
+            // Обработка кнопок скачивания
+            const downloadButtons = document.querySelectorAll('.download-btn');
+            downloadButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const platform = this.closest('.download-card').querySelector('h3').textContent;
+                    const price = this.textContent.includes('$') ? ' (платная версия)' : ' (бесплатная версия)';
+                    alert(`Спасибо за интерес к Geometry Dash! Вы будете перенаправлены на страницу ${platform}${price}`);
+                });
+            });
+
+            // Анимация для карточек
+            const cards = document.querySelectorAll('.feature-card, .review-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+
+            // Простая система входа
+            document.getElementById('login-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById('login-btn').style.display = 'none';
+                document.getElementById('user-profile').style.display = 'flex';
+                alert('Добро пожаловать в Geometry Dash! Готовы к новым вызовам?');
+            });
+
+            // Пульсирующий эффект для заголовка
+            const heroTitle = document.querySelector('.hero-title');
+            setInterval(() => {
+                heroTitle.style.textShadow = `0 0 ${15 + Math.random() * 10}px var(--primary)`;
+            }, 1000);
+
+            // Анимация для статистики
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                const finalNumber = stat.textContent;
+                let currentNumber = 0;
+                const increment = parseInt(finalNumber) / 30;
+                
+                const timer = setInterval(() => {
+                    currentNumber += increment;
+                    if (currentNumber >= parseInt(finalNumber)) {
+                        stat.textContent = finalNumber;
+                        clearInterval(timer);
+                    } else {
+                        stat.textContent = Math.floor(currentNumber);
+                    }
+                }, 50);
+            });
+        });
+    </script>
+</body>
+</html>
